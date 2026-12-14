@@ -32,13 +32,14 @@ def create_tables():
         book_name         TEXT NOT NULL,
         author            TEXT NOT NULL,
         tot_copies        INTEGER NOT NULL CHECK (tot_copies >= 0),
-        remaining_copies  INTEGER NOT NULL CHECK (remaining_copies >= 0)
+        remaining_copies  INTEGER NOT NULL
+        CHECK (remaining_copies >= 0 AND remaining_copies <= tot_copies)
     );
 
     CREATE TABLE IF NOT EXISTS Customer (
         cust_id     INTEGER PRIMARY KEY AUTOINCREMENT,
         cust_name   TEXT NOT NULL,
-        fees_paid   REAL DEFAULT 0
+        fees_owed   REAL NOT NULL DEFAULT 0 CHECK (fees_owed >= 0)
     );
 
     CREATE TABLE IF NOT EXISTS IssuedBooks (
@@ -172,11 +173,12 @@ def return_book(cust_id, book_id):
 
     issue_id, issue_date_str = row
     issue_date = datetime.strptime(issue_date_str, "%Y-%m-%d")
-    return_date = datetime.now()
-    due_date = issue_date + timedelta(days=LOAN_PERIOD_DAYS)
+    return_date = datetime.now().date()
+    due_date = issue_date.date() + timedelta(days=LOAN_PERIOD_DAYS)
 
     late_days = max((return_date - due_date).days, 0)
     fee = late_days * FEE_PER_DAY_LATE
+    return_date.strftime("%Y-%m-%d")
 
     cur.execute(
         "UPDATE IssuedBooks SET return_date = ? WHERE issue_id = ?",
