@@ -39,7 +39,7 @@ A simple command-line Library Management System built with Python and SQLite.
 |---|---|---|
 | cust_id | INTEGER, PK | Unique customer identifier |
 | cust_name | TEXT | Customer name |
-| fees_paid | REAL | Accumulated late fees owed |
+| fees_owed | REAL | Accumulated late fees owed |
 
 **IssuedBooks** (junction table)
 | Column | Type | Description |
